@@ -1,0 +1,15 @@
+name: 功能建议 / Feature request
+description: 新的动作、设置或其他功能
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 建议的内容 / What to add
+      description: 如果是动作，请写明触发条件和角色的动作
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 使用场景 / When it would be used

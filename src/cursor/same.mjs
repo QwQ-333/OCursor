@@ -1,0 +1,16 @@
+// 给 Windows 小程序出标准答案：node src/cursor/same.mjs 出到哪个文件夹
+//   把几段鼠标轨迹在这边走一遍，每一张画成蓝绿红透明的一块，记下它的指纹；然后 cd win && QICHI_SAME=那个文件夹 go test，一张一张对。
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { play, winsOf, art, book, PAL, SC } from './film.mjs'; import { BITS, BEHIND } from './brain.js';
+const out = process.argv[2] ?? 'out/same', W = 700, H = 500, KINDS = ['arrow', 'hand', 'text', 'wait', 'busy', 'no', 'ns', 'we', 'nwse', 'nesw', 'move', 'cross', 'help', 'up', 'pen'], WANTS = [...readFileSync(new URL('win/brain.go', import.meta.url), 'utf8').match(/var wants = \[\]string\{([^}]*)\}/)[1].matchAll(/"([a-z]*)"/g)].map((m) => m[1]); mkdirSync(out, { recursive: true });
+const buf = new Uint8Array(W * H * 4), cell = (x, y, n, m, c, a) => { const x1 = Math.min(x + n, W), y1 = Math.min(y + m, H); for (let j = Math.max(0, y); j < y1; j++) for (let i = Math.max(0, x); i < x1; i++) { const p = (j * W + i) * 4; for (let q = 0; q < 4; q++) { const v = q === 3 ? 255 : c[2 - q]; buf[p + q] = a >= 1 ? v : Math.floor(v * a + buf[p + q] * (1 - a) + 0.5); } } };
+const pic = (f, x, y, s) => { const [ax, ay, w, h, ox, oy] = book.rects.slice(f * 6, f * 6 + 6); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const n = art.at[(ay + j) * art.w + ax + i]; if (n) cell(x + (ox + i) * s, y + (oy + j) * s, s, s, [art.pal[n * 3], art.pal[n * 3 + 1], art.pal[n * 3 + 2]], 1); } };
+const bit = ([n, x, y, a], s, X, Y) => BITS[n].forEach((r, j) => [...r].forEach((k, i) => { if (PAL[k]) cell(x - X + (i - (r.length >> 1)) * s, y - Y + (j - (BITS[n].length >> 1)) * s, s, s, PAL[k], a); }));
+// 长的那几段每一步都让他想，画出来隔几张对一张
+const shots = [], long = (n) => SC[n].reduce((a, l) => a + l[0], 0) > 12; for (const name of process.argv[3]?.split(',') ?? Object.keys(SC).filter((n) => !/^(idle|long|held|suit|sit1)$/.test(n))) { let no = 0; for (const [t, x, y, d, S, q] of play(name)) {
+  const put = (sum) => shots.push({ in: [q.now, q.x, q.y, q.scale, q.buttons, 0, q.wheel, ...q.box, q.want ? WANTS.indexOf(q.want) : 0, q.away ? 1 : 0, q.hour ?? 14, q.month ?? 5, q.rest ?? 0, q.quiet ?? -1, q.brisk ? 1 : 0, q.full ? 1 : 0, ...(q.work ?? q.box), q.date ?? 0, q.secs ?? 0, q.power ?? -1], kind: KINDS.indexOf(q.kind), wins: name === 'menu' && t < 0.5 ? [] : winsOf(name).map((r) => r.map((v) => v * S)), menu: name === 'menu', do: `${d.mode} ${d.doing}`, sum });
+  if (long(name) && no++ % 8) { put(-1); continue; }
+  buf.fill(0); const X = d.x - 350, Y = d.y - 350, [sx, sy, sw] = d.shadow; for (let j = -3; j < 3; j++) { const w = Math.round(sw * Math.sqrt(1 - ((j + 0.5) / 3) ** 2)); cell(sx - X - w * S, sy - Y + j * S, 2 * w * S, S, [16, 14, 40], 0.29); }
+  for (const b of d.bits) if (BEHIND.test(b[0])) bit(b, S, X, Y); if (d.lamp) pic(d.lamp.f, d.lamp.x - X, d.lamp.y - Y, S); if (d.f >= 0) pic(d.f, 350, 350, S); if (d.shut) { const l = book.lids[d.f]; for (let i = 0; i < l.length; i += 3) cell(350 + l[i] * S, 350 + l[i + 1] * S, S, S, book.skin[l[i + 2]], 1); } if (d.lamp && d.lamp.g >= 0) pic(d.lamp.g, d.lamp.x - X, d.lamp.y - Y, S); for (const b of d.bits) if (!BEHIND.test(b[0])) bit(b, S, X, Y);
+  let sum = 2166136261; for (const v of buf) sum = Math.imul(sum ^ v, 16777619) >>> 0; put(sum);
+} }
+writeFileSync(`${out}/shots.json`, JSON.stringify(shots)); console.log(shots.length, '张 →', out);

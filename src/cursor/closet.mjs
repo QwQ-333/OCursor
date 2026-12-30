@@ -1,0 +1,8 @@
+// 衣柜里那张小图：九身衣服一行一身，十六个方向一格一个。node src/cursor/closet.mjs → page/closet.png（改了 wear.js 就再跑一次，十来秒）
+import { paint } from '../qichi/look.mjs'; import { light } from './light.js'; import { job, shoot } from '../moves/list.js'; import * as CLOSET from './wear.js';
+export const SUITS = ['plain', 'rain', 'cape', 'winter', 'nap', 'summer', 'gown', 'festive', 'dino'], CELL = [46, 58, 23, 53];
+const [W, H, X, Y] = CELL, L = light(17.4), w = W * 16, h = H * SUITS.length, out = new Uint8Array(w * h * 4);
+SUITS.forEach((n, r) => { for (let c = 0; c < 16; c++) { const s = shoot(job('stand', c / 2, 0), true, false, CLOSET[n]); paint(s, L, {}).forEach((v, p) => { if (!v) return; const x = X - s.cx + (p % s.w), y = Y - s.cy + Math.floor(p / s.w); if (x < 0 || y < 0 || x >= W || y >= H) return console.log(n, c, '出格了', x, y); out.set([...v.map((e) => Math.max(0, Math.min(255, Math.round(e)))), 255], ((r * H + y) * w + c * W + x) * 4); }); } });
+const { deflateSync, crc32 } = await import('node:zlib'), { writeFileSync } = await import('node:fs'), raw = Buffer.alloc((w * 4 + 1) * h); for (let y = 0; y < h; y++) Buffer.from(out.buffer, y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1);
+const part = (t, d) => { const b = Buffer.alloc(d.length + 12); b.writeUInt32BE(d.length, 0); b.write(t, 4, 'ascii'); d.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, d.length + 8)), d.length + 8); return b; }, head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 6;
+writeFileSync(new URL('page/closet.png', import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', head), part('IDAT', deflateSync(raw, { level: 9 })), part('IEND', Buffer.alloc(0))])); console.log(w, h);

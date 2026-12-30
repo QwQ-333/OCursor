@@ -1,0 +1,10 @@
+// 把预览网页要的东西凑到一个文件夹：node src/cursor/build.mjs [出到哪个文件夹]。win/ 里编程序要用的几样也一起放好。网页和 Windows 小程序用同一份 brain.js（两条腿 legs.js、会晃的灯 lantern.js 拼在里面）
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
+const here = (f) => fileURLToPath(new URL(f, import.meta.url)), out = process.argv[2] ?? here('../../out/cursor/web'), read = (f) => readFileSync(here(f), 'utf8').replace(/\r/g, '');      // Windows 上取下来的文件换行多一个字
+/** 几份里都起了同样的短名字，拼到一起会撞，所以每份包一层，只露出要用的 */
+const wrap = (file, names) => `const { ${names} } = (() => {\n${read(file).replace(/^import .*;\n/gm, '').replace(/^export /gm, '')}\nreturn { ${names} }; })();\n`;
+const joined = wrap('../moves/legs.js', 'legs, arc, way, FLAT, GAITS, PULL') + wrap('../moves/lantern.js', 'lantern') + wrap('toys.js', 'TOYS, BED, QUILT, RODS, CHUTE, REEL, FLIPS') + wrap('fest.js', 'FEST, FIRE, fete') + wrap('props.js', 'PROPS, INK2, WIN, DOOR, FINDS, DRIFT, skyAt, seasonOf') + wrap('plays.js', 'plays') + wrap('skits.js', 'theatre') + read('brain.js').replace(/^import .*;\n/gm, ''); mkdirSync(out, { recursive: true }); writeFileSync(`${out}/brain.js`, joined);
+for (const f of ['atlas.png', 'atlas.json']) copyFileSync(here(f), `${out}/${f}`); for (const f of ['index.html', 'wall.png', 'closet.png']) if (existsSync(here(`page/${f}`))) copyFileSync(here(`page/${f}`), `${out}/${f}`);
+// 八身衣服：每一身一张大图、一张表，和 atlas 同一个样子（../moves/bake.mjs --wear 拍的）
+for (const to of [`${out}/suits`, here('win/suits')]) { mkdirSync(to, { recursive: true }); for (const n of ['rain', 'cape', 'winter', 'nap', 'summer', 'gown', 'festive', 'dino']) for (const e of ['png', 'json']) if (existsSync(here(`suits/${n}.${e}`))) copyFileSync(here(`suits/${n}.${e}`), `${to}/${n}.${e}`); }
+writeFileSync(here('win/brain.js'), joined.replace(/^export /gm, '')); for (const f of ['atlas.png', 'atlas.json', 'page/closet.png']) copyFileSync(here(f), here(`win/${f.replace('page/', '')}`)); console.log('好了 →', out);

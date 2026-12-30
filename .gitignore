@@ -1,0 +1,11 @@
+out/
+node_modules/
+*.exe
+kit/preview.png
+kit/character.png
+kit/character.json
+# src/cursor/build.mjs 会放好这几样
+src/cursor/win/brain.js
+src/cursor/win/atlas.*
+src/cursor/win/closet.png
+src/cursor/win/suits/

@@ -1,0 +1,55 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'kit/**', '.github/workflows/test.yml']
+  pull_request:
+    paths: ['src/**', 'kit/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  behavior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node --test src/cursor/rest.test.mjs src/cursor/plays.test.mjs src/cursor/older.test.mjs
+      - name: Preview the example characters
+        run: for n in mei fox witch astro; do node kit/preview.mjs kit/examples/$n.js out/$n.png; done
+
+  windows-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: src/cursor/win/go.mod
+          cache-dependency-path: src/cursor/win/go.sum
+      - run: node src/cursor/build.mjs out/web
+      - name: Record frames from the web version
+        run: node src/cursor/same.mjs out/same
+      - name: Compare with the Windows version
+        working-directory: src/cursor/win
+        run: QICHI_SAME=$GITHUB_WORKSPACE/out/same go test
+      - name: Build OCursor.exe
+        working-directory: src/cursor/win
+        env: { GOOS: windows, GOARCH: amd64 }
+        run: go build -trimpath -ldflags "-H windowsgui -s -w" -o OCursor.exe .
+      - uses: actions/upload-artifact@v6
+        with:
+          name: OCursor
+          path: src/cursor/win/OCursor.exe
+          if-no-files-found: error

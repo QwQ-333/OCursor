@@ -1,0 +1,40 @@
+name: 问题反馈 / Bug report
+description: 程序无法运行、显示异常或动作不正确
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述 / What happened
+      description: 写明操作步骤、实际结果和预期结果。可以附截图或录屏。
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: 使用的版本 / Where
+      options:
+        - Windows 程序 / Windows app
+        - 网页版 / Web version
+        - 自定义角色（kit）/ Custom characters (kit)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 程序版本 / App version
+      placeholder: 1.0.0
+  - type: input
+    id: system
+    attributes:
+      label: 系统 / System
+      description: Windows 版本；网页版请写浏览器名称和版本
+      placeholder: Windows 11 25H2
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: 显示器 / Display
+      description: 分辨率、缩放比例、显示器数量
+      placeholder: 2560×1440，150%，1 台
