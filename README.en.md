@@ -14,6 +14,7 @@ The default character is Qichi, my OC, with 108 actions and nine outfits. You ca
 
 - [Download](https://github.com/QwQ-333/OCursor/releases/latest/download/OCursor.exe): Windows 10 / 11, 21 MB, double-click to run, no installation needed
 - [Try it in your browser](https://qwq-333.github.io/OCursor/?lang=en): no download needed, works on phones
+- Video: [YouTube](https://www.youtube.com/watch?v=I1N6xA7yy3w), [Bilibili](https://www.bilibili.com/video/BV1Ja2UzBEEv/) (Chinese), 4 min 40 s
 
 ## Cursor interactions
 

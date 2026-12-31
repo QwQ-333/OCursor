@@ -14,6 +14,7 @@
 
 - [下载](https://github.com/QwQ-333/OCursor/releases/latest/download/OCursor.exe)：Windows 10 / 11，21 MB，双击运行，不需要安装
 - [网页试玩](https://qwq-333.github.io/OCursor/)：不需要下载，手机也可以打开
+- 视频介绍：[B 站](https://www.bilibili.com/video/BV1Ja2UzBEEv/)、[YouTube](https://www.youtube.com/watch?v=I1N6xA7yy3w)（英文），4 分 40 秒
 
 ## 光标交互
 
